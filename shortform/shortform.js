@@ -2,7 +2,7 @@
 /* Real lead-intake is only used on the live GitHub Pages host. Any other host
    (localhost, file://, a preview) posts to /mock-lead-intake so tests never
    write to the CRM. */
-var LIVE_HOSTS = ["ernestponz-create.github.io"];
+var LIVE_HOSTS = ["ernestponz-create.github.io", "ecomsyndicatehq.com", "www.ecomsyndicatehq.com"];
 var LEAD_ENDPOINT = LIVE_HOSTS.indexOf(location.hostname) !== -1
   ? "https://jgujrubjdittbgjwzhwn.supabase.co/functions/v1/lead-intake"
   : "/mock-lead-intake";
@@ -121,7 +121,7 @@ var SOURCE_PAGE   = "shortform"; // lead-intake stores this as lead_source via n
     send.disabled = true; send.textContent = "Sending\u2026";
     fetch(LEAD_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(build(d)) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.success !== true) throw new Error(j.message || r.status); return j; }); })
-      .then(function (j) { try { if (window.fbq) fbq("track", "Lead", { content_name: "shortform_lead" }, { eventID: EVENT_ID }); } catch (e) {} afterLead(d, j); showFinal(); })
+      .then(function (j) { try { if (window.fbq) fbq("track", "Lead", (window.ESYAttr && ESYAttr.leadPixelData) ? ESYAttr.leadPixelData({ content_name: "shortform_lead" }) : { content_name: "shortform_lead", value: 1, currency: "USD" }, { eventID: EVENT_ID }); } catch (e) {} afterLead(d, j); showFinal(); })
       .catch(function (ex) {
         console.warn("lead-intake failed", ex); attempts++;
         track("shortform_error", { reason: "submit_failed", attempt: attempts });

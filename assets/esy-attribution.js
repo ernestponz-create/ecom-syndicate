@@ -44,7 +44,18 @@
     if (!cur || cur.split(".").slice(3).join(".") !== touch.fbclid) setCookie("_fbc", "fb.1." + Date.now() + "." + touch.fbclid, 90);
   }
   function session() { try { return JSON.parse(sessionStorage.getItem("esy_session_touch") || "null"); } catch (e) { return null; } }
+  // Event values (USD). Keep in sync with CRM metaCapi.ts CAPI_EVENT_VALUES.
+  // Small relative weights so Meta can rank events without inflating bids.
+  var EVENT_VALUES = { Lead: 1, Schedule: 5, MeetingCompleted: 20, Purchase: 100 };
+  var CURRENCY = "USD";
   window.ESYAttr = {
+    EVENT_VALUES: EVENT_VALUES,
+    CURRENCY: CURRENCY,
+    leadPixelData: function (extra) {
+      var data = { value: EVENT_VALUES.Lead, currency: CURRENCY };
+      if (extra) Object.keys(extra).forEach(function (k) { data[k] = extra[k]; });
+      return data;
+    },
     newEventId: function () { return "lead." + uuid(); },
     current: function () { return session() || ls("esy_last_touch") || {}; },
     payload: function (eventId) {
